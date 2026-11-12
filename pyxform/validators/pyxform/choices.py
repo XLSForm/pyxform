@@ -1,6 +1,7 @@
 from pyxform import constants as co
 from pyxform.errors import ErrorCode, PyXFormError
 from pyxform.parsing.variable_reference import has_pyxform_reference
+from pyxform.validators.pyxform import control_content as ccv
 
 
 def validate_headers(
@@ -27,6 +28,8 @@ def validate_choice_list(options: list[dict], allow_duplicates: bool = False) ->
             raise PyXFormError(code=ErrorCode.NAMES_018, context={"row": option["__row"]})
         elif co.LABEL not in option and co.MEDIA not in option:
             raise PyXFormError(code=ErrorCode.LABEL_001, context={"row": option["__row"]})
+
+        ccv.validate_big_image(row=option, row_num=option["__row"], sheet_name=co.CHOICES)
 
         if not allow_duplicates:
             if name in seen_options:
