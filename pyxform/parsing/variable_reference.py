@@ -176,7 +176,8 @@ def resolve_variables(
 
     :param text: Input string to process.
     :param survey: Survey object for reference lookup.
-    :param context: The document node that the text belongs to.
+    :param context: The source element for calculating a relative reference path (if
+        applicable) to the target variable element (i.e. path from context to ${var}).
     """
 
     def resolver(match):
@@ -198,7 +199,8 @@ def resolve_variables_as_nodes(
 
     :param text: Input string to process.
     :param survey: Survey object for reference lookup.
-    :param context: The document node that the text belongs to.
+    :param context: The source element for calculating a relative reference path (if
+        applicable) to the target variable element (i.e. path from context to ${var}).
     :param wrap: If True, enclose resolved references in <output/> tags.
     :return: Text (or output Element) objects for each plain or resolved text segment.
     """
