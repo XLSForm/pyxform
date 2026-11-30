@@ -185,7 +185,7 @@ class Survey(Section):
         self.choices: dict[str, Itemset] | None = None
         self.entity_version: constants.EntityVersion | None = None
         self.setgeopoint_by_triggering_ref: dict[str, list[str]] = {}
-        self.setvalues_by_triggering_ref: dict[str, list[str]] = {}
+        self.setvalues_by_triggering_ref: dict[str, list[tuple[str, str]]] = {}
 
         # Common / template settings
         self.default_language: str = ""

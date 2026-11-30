@@ -51,7 +51,7 @@ class Attribute(SurveyElement):
     def xml_actions(
         self, survey: "Survey", in_repeat: bool = False
     ) -> Generator[DetachableElement | None, None, None]:
-        action_fields = {"name", "event", "value"}
+        action_fields = {"name", "event"}
         if self.actions:
             for _action in self.actions:
                 event = action.Event(_action["event"])
@@ -63,6 +63,5 @@ class Attribute(SurveyElement):
                 yield action.ACTION_CLASSES[_action["name"]](
                     ref=self.get_xpath(),
                     event=event,
-                    value=_action.get("value"),
                     **{k: v for k, v in _action.items() if k not in action_fields},
                 ).node()

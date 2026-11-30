@@ -181,14 +181,15 @@ class Question(SurveyElement):
                     )
 
             setgeopoint = survey.setgeopoint_by_triggering_ref.get(self.name)
-            setgeopoint_action = action.ActionLibrary.odk_setgeopoint_value_changed.value
             if setgeopoint:
-                for question_name, value in setgeopoint:
+                setgeopoint_action = (
+                    action.ActionLibrary.odk_setgeopoint_value_changed.value
+                )
+                for question_name in setgeopoint:
                     xml_node.appendChild(
                         action.ACTION_CLASSES[setgeopoint_action.name](
                             ref=survey.get_element_by_name(question_name).get_xpath(),
                             event=action.Event(setgeopoint_action.event),
-                            value=survey.insert_xpaths(text=value, context=self),
                         ).node()
                     )
 
@@ -196,7 +197,7 @@ class Question(SurveyElement):
 
     def xml_actions(self, survey: "Survey", in_repeat: bool = False):
         """Return the action(s) for this survey element."""
-        action_fields = {"name", "event", "value"}
+        action_fields = {"name", "event"}
         if self.actions:
             for _action in self.actions:
                 event = action.Event(_action["event"])
@@ -205,21 +206,24 @@ class Question(SurveyElement):
                 ):
                     continue
 
-                if self._dynamic_default is True or (
-                    self.default and default_is_dynamic(self.default, self.type)
-                ):
-                    value = survey.insert_xpaths(text=self.default, context=self)
-                elif self.default:
-                    value = self.default
+                if _action["name"] == action.Setvalue.name:
+                    if self._dynamic_default is True or (
+                        self.default and default_is_dynamic(self.default, self.type)
+                    ):
+                        value = survey.insert_xpaths(text=self.default, context=self)
+                    elif self.default:
+                        value = self.default
+                    else:
+                        value = _action.get("value")
+                    yield action.Setvalue(
+                        ref=self.get_xpath(), event=event, value=value
+                    ).node()
                 else:
-                    value = _action.get("value")
-
-                yield action.ACTION_CLASSES[_action["name"]](
-                    ref=self.get_xpath(),
-                    event=event,
-                    value=value,
-                    **{k: v for k, v in _action.items() if k not in action_fields},
-                ).node()
+                    yield action.ACTION_CLASSES[_action["name"]](
+                        ref=self.get_xpath(),
+                        event=event,
+                        **{k: v for k, v in _action.items() if k not in action_fields},
+                    ).node()
 
     def _build_xml(self, survey: "Survey") -> DetachableElement | None:
         """Initial control node result for further processing depending on Question type."""

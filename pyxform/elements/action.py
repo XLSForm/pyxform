@@ -24,19 +24,17 @@ class Action(Element):
     https://getodk.github.io/xforms-spec/#actions
     """
 
-    __slots__ = ("event", "kwargs", "ref", "value")
+    __slots__ = ("event", "kwargs", "ref")
 
     def __init__(
         self,
         ref: str,
         event: Event,
-        value: str | None = None,
         **kwargs,
     ):
         super().__init__()
         self.ref: str = ref
         self.event: Event = event
-        self.value: str | None = value
 
     def node(self):
         return node(self.name, ref=self.ref, event=self.event.value)
@@ -49,10 +47,13 @@ class Setvalue(Action):
     https://getodk.github.io/xforms-spec/#action:setvalue
     """
 
+    __slots__ = ("value",)
+
     name = "setvalue"
 
     def __init__(self, ref: str, event: Event, value: str | None = None, **kwargs):
-        super().__init__(ref=ref, event=event, value=value, **kwargs)
+        super().__init__(ref=ref, event=event, **kwargs)
+        self.value: str | None = value
 
     def node(self):
         result = super().node()
@@ -75,10 +76,9 @@ class ODKSetGeopoint(Action):
         self,
         ref: str,
         event: Event,
-        value: str | None = None,
         **kwargs,
     ):
-        super().__init__(ref=ref, event=event, value=value, **kwargs)
+        super().__init__(ref=ref, event=event, **kwargs)
 
 
 class ODKRecordAudio(Action):
@@ -96,10 +96,9 @@ class ODKRecordAudio(Action):
         self,
         ref: str,
         event: Event,
-        value: str | None = None,
         **kwargs,
     ):
-        super().__init__(ref=ref, event=event, value=value, **kwargs)
+        super().__init__(ref=ref, event=event, **kwargs)
         self.quality: str | None = kwargs.get("odk:quality")
 
     def node(self):
