@@ -168,14 +168,15 @@ class Question(SurveyElement):
 
         if xml_node:
             setvalue = survey.setvalues_by_triggering_ref.get(self.name)
-            setvalue_action = action.ActionLibrary.setvalue_value_changed.value
             if setvalue:
+                setvalue_action = action.ActionLibrary.setvalue_value_changed.value
                 for question_name, value in setvalue:
+                    target = survey.get_element_by_name(question_name)
                     xml_node.appendChild(
                         action.ACTION_CLASSES[setvalue_action.name](
-                            ref=survey.get_element_by_name(question_name).get_xpath(),
+                            ref=target.get_xpath(),
                             event=action.Event(setvalue_action.event),
-                            value=survey.insert_xpaths(text=value, context=self),
+                            value=survey.insert_xpaths(text=value, context=target),
                         ).node()
                     )
 

@@ -340,11 +340,11 @@ class TriggerSetvalueTests(PyxformTestCase):
         """
         cases = (
             # Regular calculation.
-            ("${t} + 1", " ../t  + 1"),
+            ("${t} + 1", " ../../g1t/t  + 1"),
             # Calculation with instance expression requiring "current()".
             (
                 """instance("item")/root/item[name=${t}]/q1""",
-                """instance("item")/root/item[name= current()/../t ]/q1""",
+                """instance("item")/root/item[name= current()/../../g1t/t ]/q1""",
             ),
         )
         for case in cases:
@@ -376,11 +376,11 @@ class TriggerSetvalueTests(PyxformTestCase):
         """
         cases = (
             # Regular calculation.
-            ("${t} + 1", " ../t  + 1"),
+            ("${t} + 1", " ../g1t/t  + 1"),
             # Calculation with instance expression requiring "current()".
             (
                 """instance("item")/root/item[name=${t}]/q1""",
-                """instance("item")/root/item[name= current()/../t ]/q1""",
+                """instance("item")/root/item[name= current()/../g1t/t ]/q1""",
             ),
         )
         for case in cases:
@@ -414,11 +414,11 @@ class TriggerSetvalueTests(PyxformTestCase):
         """
         cases = (
             # Regular calculation.
-            ("${t} + 1", " ../t  + 1"),
+            ("${t} + 1", " ../../g1t/t  + 1"),
             # Calculation with instance expression requiring "current()".
             (
                 """instance("item")/root/item[name=${t}]/q1""",
-                """instance("item")/root/item[name= current()/../t ]/q1""",
+                """instance("item")/root/item[name= current()/../../g1t/t ]/q1""",
             ),
         )
         for case in cases:
