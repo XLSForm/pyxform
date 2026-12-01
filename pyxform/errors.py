@@ -448,6 +448,16 @@ class ErrorCode(Enum):
             "Learn more: https://xlsform.org/#choice-names."
         ),
     )
+    NAMES_018 = Detail(
+        name="Names - invalid variable reference in choice name",
+        msg=(
+            "[row : {row}] On the 'choices' sheet, the 'name' value is invalid. "
+            "A choice name must not contain a variable reference ('${{name}}'). "
+            "If a choice list populated with previous answers is intended, "
+            "a 'select one from repeat' may be used. "
+            "Learn more: https://docs.getodk.org/form-logic/#generating-select-ones-from-repeats"
+        ),
+    )
     PYREF_001 = Detail(
         name="Variable reference - parsing failed",
         msg=(
