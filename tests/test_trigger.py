@@ -323,6 +323,119 @@ class TriggerSetvalueTests(PyxformTestCase):
             ],
         )
 
+    def test_trigger_in_repeat__relative_ref_from_source_in_group__target_in_group(self):
+        """Should find the XPath reference for "t" is relative to source "s"."""
+        # Repro case for pyxform/#894
+        md = """
+        | survey |
+        || type         | name | label  | calculation | trigger |
+        || begin_repeat | a    | a      |             |         |
+        || begin_group  | g1t  | g1t    |             |         |
+        || integer      | t    | target |             |         |
+        || end_group    | g1t  |        |             |         |
+        || begin_group  | g1s  | g1s    |             |         |
+        || integer      | s    | source | {case}      | ${{t}}  |
+        || end_group    | g1s  |        |             |         |
+        || end repeat   | a    |        |             |         |
+        """
+        cases = (
+            # Regular calculation.
+            ("${t} + 1", " ../../g1t/t  + 1"),
+            # Calculation with instance expression requiring "current()".
+            (
+                """instance("item")/root/item[name=${t}]/q1""",
+                """instance("item")/root/item[name= current()/../../g1t/t ]/q1""",
+            ),
+        )
+        for case in cases:
+            with self.subTest(case):
+                self.assertPyxformXform(
+                    md=md.format(case=case[0]),
+                    xml__xpath_match=[
+                        f"""
+                        /h:html/h:body/x:group/x:repeat/x:group/x:input[@ref='/test_name/a/g1t/t']/x:setvalue[
+                          @ref='/test_name/a/g1s/s'
+                          and @event='xforms-value-changed'
+                          and @value='{case[1]}'
+                        ]
+                        """,
+                    ],
+                )
+
+    def test_trigger_in_repeat__relative_ref_from_source_in_lca__target_in_group(self):
+        """Should find the XPath reference for "t" is relative to source "s"."""
+        md = """
+        | survey |
+        || type         | name | label  | calculation | trigger |
+        || begin_repeat | a    | a      |             |         |
+        || begin_group  | g1t  | r1t    |             |         |
+        || integer      | t    | target |             |         |
+        || end_group    | g1t  |        |             |         |
+        || integer      | s    | source | {case}      | ${{t}}  |
+        || end repeat   | a    |        |             |         |
+        """
+        cases = (
+            # Regular calculation.
+            ("${t} + 1", " ../g1t/t  + 1"),
+            # Calculation with instance expression requiring "current()".
+            (
+                """instance("item")/root/item[name=${t}]/q1""",
+                """instance("item")/root/item[name= current()/../g1t/t ]/q1""",
+            ),
+        )
+        for case in cases:
+            with self.subTest(case):
+                self.assertPyxformXform(
+                    md=md.format(case=case[0]),
+                    xml__xpath_match=[
+                        f"""
+                        /h:html/h:body/x:group/x:repeat/x:group/x:input[@ref='/test_name/a/g1t/t']/x:setvalue[
+                          @ref='/test_name/a/s'
+                          and @event='xforms-value-changed'
+                          and @value='{case[1]}'
+                        ]
+                        """,
+                    ],
+                )
+
+    def test_trigger_in_repeat__relative_ref_from_source_in_repeat__target_in_group(self):
+        """Should find the XPath reference for "t" is relative to source "s"."""
+        md = """
+        | survey |
+        || type         | name | label  | calculation | trigger |
+        || begin_repeat | a    | a      |             |         |
+        || begin_group  | g1t  | g1t    |             |         |
+        || integer      | t    | target |             |         |
+        || end_group    | g1t  |        |             |         |
+        || begin_repeat | r1s  | r1s    |             |         |
+        || integer      | s    | source | {case}      | ${{t}}  |
+        || end_repeat   | r1s  |        |             |         |
+        || end repeat   | a    |        |             |         |
+        """
+        cases = (
+            # Regular calculation.
+            ("${t} + 1", " ../../g1t/t  + 1"),
+            # Calculation with instance expression requiring "current()".
+            (
+                """instance("item")/root/item[name=${t}]/q1""",
+                """instance("item")/root/item[name= current()/../../g1t/t ]/q1""",
+            ),
+        )
+        for case in cases:
+            with self.subTest(case):
+                self.assertPyxformXform(
+                    md=md.format(case=case[0]),
+                    xml__xpath_match=[
+                        f"""
+                        /h:html/h:body/x:group/x:repeat/x:group/x:input[@ref='/test_name/a/g1t/t']/x:setvalue[
+                          @ref='/test_name/a/r1s/s'
+                          and @event='xforms-value-changed'
+                          and @value='{case[1]}'
+                        ]
+                        """,
+                    ],
+                )
+
     def test_multiple_triggers__with_comma_delimiter_ok(self):
         """Should find setvalue elements added for each trigger reference question."""
         md = """

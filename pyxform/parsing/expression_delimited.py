@@ -118,8 +118,8 @@ def replace_with_output(
     Resolves variable references inside and the expression.
 
     :param text: Text that may contain an expression.
-    :param context: The element context that variable references should be resolved in,
-      for example to determine relative references.
+    :param context: The source element for calculating a relative reference path (if
+        applicable) to the target variable element (i.e. path from context to ${var}).
     :param survey: The parent Survey object.
     """
     # Minimum length token that could be changed.

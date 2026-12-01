@@ -185,7 +185,7 @@ class Survey(Section):
         self.choices: dict[str, Itemset] | None = None
         self.entity_version: constants.EntityVersion | None = None
         self.setgeopoint_by_triggering_ref: dict[str, list[str]] = {}
-        self.setvalues_by_triggering_ref: dict[str, list[str]] = {}
+        self.setvalues_by_triggering_ref: dict[str, list[tuple[str, str]]] = {}
 
         # Common / template settings
         self.default_language: str = ""
@@ -1148,7 +1148,8 @@ class Survey(Section):
         Replace all instances of ${var} with the xpath to var.
 
         :param text: The string to perform dereferencing on.
-        :param context: The context to use for relative references (if any).
+        :param context: The source element for calculating a relative reference path (if
+            applicable) to the target variable element (i.e. path from context to ${var}).
         :param use_current: If True, use 'current()' in the relative reference (if any).
         :param reference_parent: Reference the lowest common ancestor repeat parent,
           rather than using the shortest possible relative path.
@@ -1173,11 +1174,10 @@ class Survey(Section):
     ) -> list["Text | DetachableElement"]:
         """
         Replace all the ${variables} in text with xpaths.
-        Returns that and a boolean indicating if there were any ${variables}
-        present.
 
         :param text: Input text to process.
-        :param context: The document node that the text belongs to.
+        :param context: The source element for calculating a relative reference path (if
+            applicable) to the target variable element (i.e. path from context to ${var}).
         :return: The output text, and a flag indicating whether any changes were made.
         """
         if text == "-":

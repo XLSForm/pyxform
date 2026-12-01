@@ -102,7 +102,8 @@ def replace_with_output(
     Find occurrences of instance expressions and replace them with <output/> elements.
 
     :param text: The text string to search/replace.
-    :param context: The SurveyElement that this string belongs to.
+    :param context: The source element for calculating a relative reference path (if
+        applicable) to the target variable element (i.e. path from context to ${var}).
     :param survey: The Survey that the context is in.
     """
     # 9 = len("instance(")

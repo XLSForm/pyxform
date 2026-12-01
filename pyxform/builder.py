@@ -133,13 +133,13 @@ class SurveyElementBuilder:
             )
 
         for t in trigger:
-            value = ""
-            if const.BIND in d and "calculate" in d[const.BIND]:
-                value = d[const.BIND]["calculate"]
-            question_ref = (d[const.NAME], value)
             if d[const.TYPE] == "background-geopoint":
-                self.setgeopoint_by_triggering_ref[t].append(question_ref)
+                self.setgeopoint_by_triggering_ref[t].append(d[const.NAME])
             else:
+                value = ""
+                if const.BIND in d and const.CALCULATE in d[const.BIND]:
+                    value = d[const.BIND][const.CALCULATE]
+                question_ref = (d[const.NAME], value)
                 self.setvalues_by_triggering_ref[t].append(question_ref)
 
     @staticmethod
