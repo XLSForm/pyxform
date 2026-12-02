@@ -711,7 +711,7 @@ class TestChoicesSheet(PyxformTestCase):
             ],
         )
 
-    def test_validate_big_image_with_no_image__ok(self):
+    def test_validate_big_image_with_no_image__error(self):
         """Should raise an error if 'big-image' is provided with no 'image'."""
         md = """
         | survey |
