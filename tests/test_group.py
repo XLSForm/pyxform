@@ -38,20 +38,24 @@ class TestGroupOutput(PyxformTestCase):
         )
 
     def test_group_intent(self):
+        """Should find the intent column content in the group control intent attribute."""
+        md = """
+        | survey |
+        || type        | name | label | intent                             |
+        || text        | q1   | Q1    |                                    |
+        || begin_group | g1   | G1    | org.mycompany.myapp(my_text=${q1}) |
+        || text        | q2   | Q2    |                                    |
+        || end_group   | g1   |       |                                    |
+        """
         self.assertPyxformXform(
-            name="intent_test",
-            md="""
-            | survey |             |         |                  |                                                             |
-            |        | type        | name    | label            | intent                                                      |
-            |        | text        | pregrp  | Pregroup text    |                                                             |
-            |        | begin group | xgrp    | XGroup questions | ex:org.redcross.openmapkit.action.QUERY(osm_file=${pregrp}) |
-            |        | text        | xgrp_q1 | XGroup Q1        |                                                             |
-            |        | integer     | xgrp_q2 | XGroup Q2        |                                                             |
-            |        | end group   |         |                  |                                                             |
-            |        | note        | postgrp | Post group note  |                                                             |
-            """,  # nopep8
-            xml__contains=[
-                '<group intent="ex:org.redcross.openmapkit.action.QUERY(osm_file= /intent_test/pregrp )" ref="/intent_test/xgrp">'  # nopep8
+            md=md,
+            xml__xpath_match=[
+                """
+                /h:html/h:body/x:group[
+                  @ref='/test_name/g1'
+                  and @intent='org.mycompany.myapp(my_text= /test_name/q1 )'
+                ]
+                """
             ],
         )
 

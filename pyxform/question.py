@@ -1,7 +1,7 @@
 """XForm Survey element classes for different question types."""
 
 import os.path
-from collections.abc import Callable, Generator, Iterable
+from collections.abc import Generator, Iterable
 from itertools import chain
 from typing import TYPE_CHECKING
 
@@ -22,7 +22,6 @@ from pyxform.survey_element import SURVEY_ELEMENT_FIELDS, SurveyElement
 from pyxform.utils import (
     DetachableElement,
     coalesce,
-    combine_lists,
     default_is_dynamic,
     node,
 )
@@ -61,9 +60,6 @@ ITEMSET_QUESTION_FIELDS = (*QUESTION_FIELDS, *ITEMSET_QUESTION_EXTRA_FIELDS)
 
 SELECT_QUESTION_EXTRA_FIELDS = (constants.LIST_NAME_U,)
 SELECT_QUESTION_FIELDS = (*ITEMSET_QUESTION_FIELDS, *SELECT_QUESTION_EXTRA_FIELDS)
-
-OSM_QUESTION_EXTRA_FIELDS = (constants.CHILDREN,)
-OSM_QUESTION_FIELDS = (*QUESTION_FIELDS, *ITEMSET_QUESTION_EXTRA_FIELDS)
 
 OPTION_EXTRA_FIELDS = (
     "_choice_itext_ref",
@@ -594,63 +590,6 @@ class MultipleChoiceQuestion(_SupportsItemset):
                         node("item", label_node, node("value", option.name))
                     )
 
-        return result
-
-
-class Tag(SurveyElement):
-    @staticmethod
-    def get_slot_names() -> tuple[str, ...]:
-        return SURVEY_ELEMENT_FIELDS
-
-    def xml(self, survey: "Survey"):
-        return node("tag", self.xml_label(survey=survey), key=self.name)
-
-    def validate(self):
-        pass
-
-    def xml_control(self, survey: "Survey"):
-        raise NotImplementedError()
-
-
-class OsmUploadQuestion(UploadQuestion):
-    __slots__ = OSM_QUESTION_EXTRA_FIELDS
-
-    @staticmethod
-    def get_slot_names() -> tuple[str, ...]:
-        return OSM_QUESTION_FIELDS
-
-    def __init__(self, **kwargs):
-        self.children: tuple[Tag, ...] | None = None
-
-        choices = combine_lists(
-            a=kwargs.pop("tags", None), b=kwargs.pop(constants.CHILDREN, None)
-        )
-        if choices:
-            self.children = tuple(Tag(**c) for c in choices)
-
-        super().__init__(**kwargs)
-
-    def iter_descendants(
-        self,
-        condition: Callable[["SurveyElement"], bool] | None = None,
-        iter_into_section_items: bool = False,
-    ) -> Generator["SurveyElement", None, None]:
-        if condition is None:
-            yield self
-        elif condition(self):
-            yield self
-        if iter_into_section_items and self.children:
-            for e in self.children:
-                yield from e.iter_descendants(
-                    condition=condition,
-                    iter_into_section_items=iter_into_section_items,
-                )
-
-    def build_xml(self, survey: "Survey"):
-        result = self._build_xml(survey=survey)
-        if self.children:
-            for osm_tag in self.children:
-                result.appendChild(osm_tag.xml(survey=survey))
         return result
 
 

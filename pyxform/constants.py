@@ -82,9 +82,6 @@ SETTINGS = "settings"
 EXTERNAL_CHOICES = "external_choices"
 ENTITIES = "entities"
 
-OSM = "osm"
-OSM_TYPE = "binary"
-
 NAMESPACES = "namespaces"
 META = "meta"
 INSTANCE_ID = "instanceID"
@@ -96,7 +93,6 @@ SUPPORTED_SHEET_NAMES = {
     CHOICES,
     SETTINGS,
     EXTERNAL_CHOICES,
-    OSM,
     ENTITIES,
 }
 XLS_EXTENSIONS = {".xls"}

@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import expectedFailure
 
 import openpyxl
+from pyxform import constants as co
 from pyxform.builder import create_survey_element_from_dict
 from pyxform.xls2json import workbook_to_json
 from pyxform.xls2json_backends import (
@@ -58,9 +59,6 @@ class TestXLS2JSONBackends(PyxformTestCase):
             xpq.model_instance_item("q2"),
             xpq.model_itext_label("q2", "EN", "Where are you?"),
             xpq.body_control("q2", "input"),
-            xpq.model_instance_item("q3"),
-            xpq.model_itext_label("q3", "EN", "Where exactly?"),
-            xpq.body_control("q3", "upload"),
             # choices
             xpc.model_instance_choices_itext("c1", ("n1-c", "n2-c")),
             xpc.model_itext_choice_text_label_by_pos("EN", "c1", ("l1-c", "l2-c")),
@@ -78,8 +76,6 @@ class TestXLS2JSONBackends(PyxformTestCase):
             # entities
             xpe.model_instance_meta("e1", create=True, label=True),
             xpe.model_bind_meta_label("l1"),
-            # osm
-            xpq.body_upload_tags("q3", (("n1-o", "l1-o"), ("n2-o", "l2-o"))),
         ]
         file_types = [".xlsx", ".csv", ".md"]
         for file_type in file_types:
@@ -92,15 +88,8 @@ class TestXLS2JSONBackends(PyxformTestCase):
                     self.assertIsNotNone(getattr(data, attr))
                 # Expected original sheet_names - needed for spellchecks.
                 self.assertEqual(
-                    [
-                        "SURVEY",
-                        "CHOICES",
-                        "SETTINGS",
-                        "EXTERNAL_CHOICES",
-                        "ENTITIES",
-                        "OSM",
-                    ],
-                    data.sheet_names,
+                    set(co.SUPPORTED_SHEET_NAMES),
+                    {s.lower() for s in data.sheet_names},
                 )
                 # Headers stripped, but not split or lower-cased yet, since this requires
                 # more complex logic that is part of workbook_to_json.
@@ -122,9 +111,6 @@ class TestXLS2JSONBackends(PyxformTestCase):
                 )
                 self.assertEqual(
                     ["DATASET", "LABEL"], list(data.entities_header[0].keys())
-                )
-                self.assertEqual(
-                    ["LIST_NAME", "NAME", "LABEL"], list(data.osm_header[0].keys())
                 )
                 # All columns recognised.
                 pyxform = workbook_to_json(workbook_dict=data, form_name="test_name")

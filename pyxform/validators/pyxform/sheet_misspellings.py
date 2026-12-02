@@ -10,8 +10,7 @@ def find_sheet_misspellings(key: str, keys: Iterable[str]) -> str | None:
     Find possible sheet name misspellings to warn the user about.
 
     It's possible that this will warn about sheet names for sheets that have
-    auxilliary metadata that is not meant for processing by pyxform. For
-    example the "osm" sheet name may be similar to many other initialisms.
+    auxilliary metadata that is not meant for processing by pyxform.
 
     :param key: The sheet name to look for.
     :param keys: The workbook sheet names.

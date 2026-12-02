@@ -54,9 +54,6 @@ RE_SELECT = re.compile(
     + r")) (?P<list_name>\S+)"
     + "( (?P<specify_other>(or specify other|or_other|or other)))?$"
 )
-RE_OSM = re.compile(
-    r"(?P<osm_command>(" + "|".join(aliases.osm) + r")) (?P<list_name>\S+)"
-)
 
 
 def dealias_types(dict_array):
@@ -386,21 +383,6 @@ def workbook_to_json(
         choices_sheet=choices_headers,
     )
     sheet_translations.missing_check(warnings=warnings)
-
-    # ########## OSM sheet ###########
-    # No spell check for OSM sheet (infrequently used, many spurious matches).
-    osm_tags = None
-    if workbook_dict.osm:
-        osm_sheet = dealias_and_group_headers(
-            sheet_data=workbook_dict.osm,
-            sheet_name=constants.OSM,
-            sheet_header=workbook_dict.osm_header,
-            header_aliases=aliases.list_header,
-            header_columns=option_fields,
-        )
-        osm_tags = group_dictionaries_by_key(
-            list_of_dicts=osm_sheet.data, key=constants.LIST_NAME_S
-        )
 
     # #################################
 
@@ -1093,24 +1075,6 @@ def workbook_to_json(
                 if specify_other_question:
                     parent_children_array.append(specify_other_question)
                 continue
-
-        # Try to parse question as osm:
-        osm_parse = RE_OSM.search(question_type)
-        if osm_parse:
-            parse_dict = osm_parse.groupdict()
-            new_dict = row.copy()
-            new_dict["type"] = constants.OSM
-
-            if osm_tags and parse_dict.get(constants.LIST_NAME_U) is not None:
-                tags = osm_tags.get(parse_dict.get(constants.LIST_NAME_U))
-                for tag in tags:
-                    if osm_tags.get(tag.get("name")):
-                        tag["choices"] = osm_tags.get(tag.get("name"))
-                new_dict["tags"] = tags
-
-            parent_children_array.append(new_dict)
-
-            continue
 
         if question_type == "range":
             new_dict = qt_range.process_range_question_type(

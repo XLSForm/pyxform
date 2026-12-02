@@ -15,7 +15,6 @@ from pyxform.question import (
     InputQuestion,
     MultipleChoiceQuestion,
     Option,
-    OsmUploadQuestion,
     Question,
     RangeQuestion,
     TriggerQuestion,
@@ -32,7 +31,6 @@ QUESTION_CLASSES = {
     "action": Question,
     "input": InputQuestion,
     "odk:rank": MultipleChoiceQuestion,
-    "osm": OsmUploadQuestion,
     "range": RangeQuestion,
     "select": MultipleChoiceQuestion,
     "select1": MultipleChoiceQuestion,
@@ -212,8 +210,6 @@ class SurveyElementBuilder:
             control_dict = question_type.get(const.CONTROL)
             if control_dict:
                 control_tag = control_dict.get("tag")
-                if control_tag == "upload" and control_dict.get("mediatype") == "osm/*":
-                    control_tag = "osm"
 
         return QUESTION_CLASSES[control_tag]
 

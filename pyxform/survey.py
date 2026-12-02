@@ -21,7 +21,7 @@ from pyxform.parsing.variable_reference import (
     has_pyxform_reference_with_last_saved,
     is_pyxform_reference_candidate,
 )
-from pyxform.question import Itemset, MultipleChoiceQuestion, Option, Question, Tag
+from pyxform.question import Itemset, MultipleChoiceQuestion, Option, Question
 from pyxform.section import SECTION_EXTRA_FIELDS, RepeatingSection, Section
 from pyxform.survey_element import _GET_SENTINEL, SURVEY_ELEMENT_FIELDS, SurveyElement
 from pyxform.survey_elements.attribute import Attribute
@@ -578,9 +578,7 @@ class Survey(Section):
 
     def xml_model_bindings(self) -> Generator[DetachableElement | None, None, None]:
         """Yield bindings (bind or action elements) for this node and all its descendants."""
-        for e in self.iter_descendants(
-            condition=lambda i: not isinstance(i, Option | Tag)
-        ):
+        for e in self.iter_descendants(condition=lambda i: not isinstance(i, Option)):
             yield from e.xml_bindings(survey=self)
 
             if isinstance(e, Attribute | Question):
