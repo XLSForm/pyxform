@@ -1,5 +1,6 @@
 from pyxform import constants as co
 from pyxform.errors import ErrorCode, PyXFormError
+from pyxform.parsing.variable_reference import has_pyxform_reference
 
 
 def validate_headers(
@@ -19,13 +20,15 @@ def validate_choice_list(options: list[dict], allow_duplicates: bool = False) ->
     seen_options = set()
     duplicate_error_rows = []
     for option in options:
-        if co.NAME not in option:
+        name = option.get(co.NAME)
+        if name is None:
             raise PyXFormError(code=ErrorCode.NAMES_006, context={"row": option["__row"]})
+        elif has_pyxform_reference(value=name):
+            raise PyXFormError(code=ErrorCode.NAMES_018, context={"row": option["__row"]})
         elif co.LABEL not in option and co.MEDIA not in option:
             raise PyXFormError(code=ErrorCode.LABEL_001, context={"row": option["__row"]})
 
         if not allow_duplicates:
-            name = option[co.NAME]
             if name in seen_options:
                 duplicate_error_rows.append(str(option["__row"]))
             else:

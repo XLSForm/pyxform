@@ -582,7 +582,7 @@ class TestChoicesSheet(PyxformTestCase):
         )
 
     def test_reference_in_extra_columns__between_columns_of_interest(self):
-        """Should find that references validation works if the extra columns are interspersed."""
+        """Should find that references are not resolved if the extra columns are interspersed."""
         md = """
         | survey |
         | | type          | name | label |
@@ -604,6 +604,26 @@ class TestChoicesSheet(PyxformTestCase):
                 """,
             ],
         )
+
+    def test_reference_in_name__error(self):
+        """Should raise an error if a choice name contains a variable reference."""
+        md = """
+        | survey |
+        | | type          | name | label |
+        | | select_one c1 | q1   | Q1    |
+
+        | choices |
+        | | list_name | name   | label |
+        | | c1        | {case} | N1    |
+        """
+        cases = ("${q1}", "choice ${q1}", "max(${q1})", "${q1}/../../value")
+        for case in cases:
+            with self.subTest(case):
+                self.assertPyxformXform(
+                    md=md.format(case=case),
+                    errored=True,
+                    error__contains=[ErrorCode.NAMES_018.value.format(row=2)],
+                )
 
     def test_missing_name__error(self):
         """Should raise an error if a name is missing in the choices sheet."""
