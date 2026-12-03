@@ -41,8 +41,6 @@ class DefinitionData:
     external_choices_header: Sequence[dict[str, Any]] | None = None
     entities: Sequence[dict[str, str]] | None = None
     entities_header: Sequence[dict[str, Any]] | None = None
-    osm: Sequence[dict[str, str]] | None = None
-    osm_header: Sequence[dict[str, Any]] | None = None
 
     # Extra metadata.
     sheet_names: Sequence[str] | None = None

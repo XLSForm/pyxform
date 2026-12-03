@@ -150,7 +150,6 @@ yes_no = {
     "FALSE": False,
     "false()": False,
 }
-osm = {"osm": constants.OSM_TYPE}
 BINDING_CONVERSIONS = {
     "yes": "true()",
     "Yes": "true()",
