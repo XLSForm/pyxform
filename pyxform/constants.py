@@ -53,6 +53,7 @@ APPEARANCE = "appearance"
 ITEMSET = "itemset"
 CHOICE_FILTER = "choice_filter"
 PARAMETERS = "parameters"
+TRIGGER = "trigger"
 
 LOOP = "loop"
 COLUMNS = "columns"
@@ -76,6 +77,7 @@ LIST_NAME_U = "list_name"
 TABLE_LIST = "table-list"  # hyphenated because it goes in appearance, and convention for appearance column is dashes
 FIELD_LIST = "field-list"
 LIST_NOLABEL = "list-nolabel"
+APPEARANCE_LABEL = "label"
 
 SURVEY = "survey"
 SETTINGS = "settings"
@@ -100,7 +102,7 @@ XLSX_EXTENSIONS = {".xlsx", ".xlsm"}
 SUPPORTED_FILE_EXTENSIONS = {*XLS_EXTENSIONS, *XLSX_EXTENSIONS}
 
 # supported bind keywords for which external instances will be created for pulldata function
-EXTERNAL_INSTANCES = {"calculate", "constraint", "readonly", "required", "relevant"}
+EXTERNAL_INSTANCES = {CALCULATE, "constraint", "readonly", "required", "relevant"}
 
 # The ODK XForms version that generated forms comply to
 CURRENT_XFORMS_VERSION = "1.0.0"
@@ -149,7 +151,7 @@ CONVERTIBLE_BIND_ATTRIBUTES = {
     "required",
     "relevant",
     "constraint",
-    "calculate",
+    CALCULATE,
 }
 NSMAP = {
     "xmlns": "http://www.w3.org/2002/xforms",
