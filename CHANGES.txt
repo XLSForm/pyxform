@@ -1,4 +1,31 @@
 Pyxform Changelog
+v5.0.0, 2026-12-03
+* Dependencies update by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/853
+* Drop XLS support by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/855
+* adding a label for background-geo should not produce body control  by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/858
+* csv-external is inside a repeat reports error with xml_instance by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/857
+* Remove support for enketo-validate by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/854
+* Nicer error when entities update specified but entity list not attached by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/859
+* reference-geometry parameter not working with upper/mixed case secondary instance names by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/866
+* Fix missing opening square bracket on unicode character set by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/864
+* Clarify/normalise "variable reference ('${name}')" error messages by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/873
+* Accept yes/no aliases for auto_send/delete, tidy bool settings by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/874
+* Require labels for items in choice lists by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/875
+* Add expression delimiter syntax by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/870
+* Remove code/tests for settings `instance_id` and `omit_instanceID` by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/878
+* Requirement lock files with 14d dependency cooldown with uv by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/872
+* Double-escaping of comparison operators in delimited expressions by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/881
+* Nested repeats don't start with an initial instance by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/876
+* Error message fixes by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/886
+* Double-escaping of comparison operators in delimited expressions (part 2) by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/884
+* Performance improvements by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/889
+* Notify pyxform-http of change to master by @lognaturel in https://github.com/XLSForm/pyxform/pull/890
+* Only run notify-pyxform-http workflow in XLSForm/pyxform repo by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/891
+* References in triggered calculations resolve relative to the trigger instead of the target by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/896
+* Show error for attempts to use ${} name values in choices sheet by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/897
+* Update dev dependency "uv" to address security vuln by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/900
+* Deprecate OSM Upload / Tags by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/899
+* Improve error message when a question's label and/or hint is missing by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/893
 
 v4.5.0, 2026-06-25
 * Leading and trailing spaces in parameters lead to form error by @lindsay-stevens in https://github.com/XLSForm/pyxform/pull/845
