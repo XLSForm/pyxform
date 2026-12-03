@@ -1,18 +1,18 @@
 {
   "assets": [
     {
-      "browser_download_url": "https://github.com/getodk/validate/releases/download/v1.20.0/ODK-Validate-v1.20.0.jar",
+      "browser_download_url": "https://github.com/getodk/validate/releases/download/v2.0.0/ODK-Validate-v2.0.0.jar",
       "content_type": "application/java-archive",
-      "created_at": "2026-01-08T20:48:03Z",
-      "digest": "sha256:92756ea4aed195355a07e5572f025f0921a31282387a870ae63e1f5cdf37e0c3",
-      "download_count": 0,
-      "id": 338040656,
+      "created_at": "2026-12-03T15:32:05Z",
+      "digest": "sha256:3bbb6ad957d270d8b871e611c921afa19a6fb0bef49231a8a991493a8de5d5b3",
+      "download_count": 1,
+      "id": 827796515,
       "label": null,
-      "name": "ODK-Validate-v1.20.0.jar",
-      "node_id": "RA_kwDOAmc2ms4UJhdQ",
-      "size": 5885216,
+      "name": "ODK-Validate-v2.0.0.jar",
+      "node_id": "RA_kwDOAmc2ms4xVywj",
+      "size": 6390431,
       "state": "uploaded",
-      "updated_at": "2026-01-08T20:48:04Z",
+      "updated_at": "2026-12-03T15:32:06Z",
       "uploader": {
         "avatar_url": "https://avatars.githubusercontent.com/u/967540?v=4",
         "events_url": "https://api.github.com/users/lognaturel/events{/privacy}",
@@ -34,10 +34,10 @@
         "url": "https://api.github.com/users/lognaturel",
         "user_view_type": "public"
       },
-      "url": "https://api.github.com/repos/getodk/validate/releases/assets/338040656"
+      "url": "https://api.github.com/repos/getodk/validate/releases/assets/827796515"
     }
   ],
-  "assets_url": "https://api.github.com/repos/getodk/validate/releases/275305335/assets",
+  "assets_url": "https://api.github.com/repos/getodk/validate/releases/467948472/assets",
   "author": {
     "avatar_url": "https://avatars.githubusercontent.com/u/967540?v=4",
     "events_url": "https://api.github.com/users/lognaturel/events{/privacy}",
@@ -59,22 +59,22 @@
     "url": "https://api.github.com/users/lognaturel",
     "user_view_type": "public"
   },
-  "body": "## What's Changed\r\n* Update JavaRosa and CircleCI image by @lognaturel in https://github.com/getodk/validate/pull/101\r\n* Use Github Actions for CI by @lognaturel in https://github.com/getodk/validate/pull/103\r\n* Add `intersects` function handler by @lognaturel in https://github.com/getodk/validate/pull/102\r\n\r\n\r\n**Full Changelog**: https://github.com/getodk/validate/compare/v1.19.2...v1.20.0",
-  "created_at": "2026-01-08T12:03:32Z",
+  "body": "## What's Changed\r\n* Update CI actions to latest major versions, upload .jar by @lindsay-stevens in https://github.com/getodk/validate/pull/106\r\n* CONTRIBUTING: update test command by @alxndrsn in https://github.com/getodk/validate/pull/107\r\n* Add option to run gradle via docker by @alxndrsn in https://github.com/getodk/validate/pull/108\r\n* relax pulldata() validation by @alxndrsn in https://github.com/getodk/validate/pull/109\r\n* Require Java 17, fix dep vulnerabilities by @lognaturel in https://github.com/getodk/validate/pull/112\r\n* FormValidator: accept input from stdin by @alxndrsn in https://github.com/getodk/validate/pull/110\r\n* gradle-docker: make git available by @alxndrsn in https://github.com/getodk/validate/pull/113\r\n\r\n## New Contributors\r\n* @alxndrsn made their first contribution in https://github.com/getodk/validate/pull/107\r\n\r\n**Full Changelog**: https://github.com/getodk/validate/compare/v1.21.0...v2.0.0",
+  "created_at": "2026-12-03T15:26:34Z",
   "draft": false,
-  "html_url": "https://github.com/getodk/validate/releases/tag/v1.20.0",
-  "id": 275305335,
+  "html_url": "https://github.com/getodk/validate/releases/tag/v2.0.0",
+  "id": 467948472,
   "immutable": false,
-  "mentions_count": 1,
-  "name": "v1.20.0",
-  "node_id": "RE_kwDOAmc2ms4QaNN3",
+  "mentions_count": 3,
+  "name": "v2.0.0",
+  "node_id": "RE_kwDOAmc2ms4b5FO4",
   "prerelease": false,
-  "published_at": "2026-01-08T20:44:05Z",
-  "tag_name": "v1.20.0",
-  "tarball_url": "https://api.github.com/repos/getodk/validate/tarball/v1.20.0",
+  "published_at": "2026-12-03T15:28:43Z",
+  "tag_name": "v2.0.0",
+  "tarball_url": "https://api.github.com/repos/getodk/validate/tarball/v2.0.0",
   "target_commitish": "master",
-  "updated_at": "2026-01-08T20:48:04Z",
-  "upload_url": "https://uploads.github.com/repos/getodk/validate/releases/275305335/assets{?name,label}",
-  "url": "https://api.github.com/repos/getodk/validate/releases/275305335",
-  "zipball_url": "https://api.github.com/repos/getodk/validate/zipball/v1.20.0"
+  "updated_at": "2026-12-03T15:32:06Z",
+  "upload_url": "https://uploads.github.com/repos/getodk/validate/releases/467948472/assets{?name,label}",
+  "url": "https://api.github.com/repos/getodk/validate/releases/467948472",
+  "zipball_url": "https://api.github.com/repos/getodk/validate/zipball/v2.0.0"
 }
