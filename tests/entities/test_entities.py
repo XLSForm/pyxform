@@ -64,6 +64,7 @@ Each entities test should reference one (or more) requirements from these lists.
     - EB023: Allocation selects deepest boundary scope (pyxform/#822)
     - EB024: Allocation is to survey for only one entity not in repeats (pyxform/#825)
     - EB025: Update instance csv can be declared with select*from_file or csv-external
+    - EB026: Root meta settings remain at survey level with nested entity meta
 
 
 ## Topological constraint solver regression suite
@@ -2317,6 +2318,111 @@ class TestEntitiesOutput(PyxformTestCase):
             xml__xpath_match=[
                 xps.instance_meta_survey_element(name="entity"),
                 xps.instance_meta_survey_element(name=co.INSTANCE_NAME),
+            ],
+        )
+
+    def test_create__repeat_meta__with_survey_settings(self):
+        """Nested entity meta must coexist with survey-level metadata."""
+        # ES003 EB014 EB021 EB026
+        md = """
+        | survey |
+        | | type         | name | label |
+        | | begin_repeat | r1   | R1    |
+        | | text         | q1   | Q1    |
+        | | end_repeat   | r1   |       |
+
+        | entities |
+        | | list_name | label |
+        | | e1        | ${q1} |
+
+        | settings |
+        | | instance_name |
+        | | my_form       |
+        """
+        self.assertPyxformXform(
+            md=md,
+            xml__xpath_match=[
+                xps.instance_meta_survey_element(name="instanceID"),
+                xps.instance_meta_survey_element(name=co.INSTANCE_NAME),
+                xpe.model_instance_meta(
+                    "e1", "/x:r1", repeat=True, create=True, label=True
+                ),
+            ],
+            xml__xpath_count=[
+                (xps.instance_meta_survey_element(name="instanceID"), 1),
+                (xps.instance_meta_survey_element(name=co.INSTANCE_NAME), 1),
+            ],
+        )
+
+    def test_create__group_repeat_meta__with_survey_settings(self):
+        """Keep survey metadata at the root when entity meta is in a group repeat."""
+        # ES003 EB014 EB021 EB023 EB026
+        md = """
+        | survey |
+        | | type         | name | label |
+        | | begin_group  | g1   | G1    |
+        | | begin_repeat | r1   | R1    |
+        | | text         | q1   | Q1    |
+        | | end_repeat   | r1   |       |
+        | | end_group    | g1   |       |
+
+        | entities |
+        | | list_name | label |
+        | | e1        | ${q1} |
+
+        | settings |
+        | | instance_name |
+        | | my_form       |
+        """
+        self.assertPyxformXform(
+            md=md,
+            xml__xpath_match=[
+                xpe.model_instance_meta(
+                    "e1", "/x:g1/x:r1", repeat=True, create=True, label=True
+                ),
+            ],
+            xml__xpath_count=[
+                (xps.instance_meta_survey_element(name="instanceID"), 1),
+                (xps.instance_meta_survey_element(name=co.INSTANCE_NAME), 1),
+            ],
+        )
+
+    def test_create__separate_repeat_entities__with_survey_settings(self):
+        """Keep distinct repeat entities separate from survey metadata."""
+        # ES003 ES006 EB014 EB021 EB023 EB026
+        md = """
+        | survey |
+        | | type         | name | label |
+        | | begin_repeat | r1   | R1    |
+        | | text         | q1   | Q1    |
+        | | end_repeat   | r1   |       |
+        | | begin_repeat | r2   | R2    |
+        | | text         | q2   | Q2    |
+        | | end_repeat   | r2   |       |
+
+        | entities |
+        | | list_name | label |
+        | | e1        | ${q1} |
+        | | e2        | ${q2} |
+
+        | settings |
+        | | instance_name |
+        | | my_form       |
+        """
+        self.assertPyxformXform(
+            md=md,
+            xml__xpath_match=[
+                xpe.model_instance_meta(
+                    "e1", "/x:r1", repeat=True, create=True, label=True
+                ),
+                xpe.model_instance_meta(
+                    "e2", "/x:r2", repeat=True, create=True, label=True
+                ),
+            ],
+            xml__xpath_count=[
+                (xps.instance_meta_survey_element(name="instanceID"), 1),
+                (xps.instance_meta_survey_element(name=co.INSTANCE_NAME), 1),
+                (xps.instance_meta_survey_element(name="entity"), 0),
             ],
         )
 
