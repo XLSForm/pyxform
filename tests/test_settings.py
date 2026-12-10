@@ -3,6 +3,7 @@ from pyxform.errors import ErrorCode
 
 from tests.pyxform_test_case import PyxformTestCase
 from tests.xpath_helpers.choices import xpc
+from tests.xpath_helpers.entities import xpe
 from tests.xpath_helpers.questions import xpq
 from tests.xpath_helpers.settings import xps
 
@@ -227,6 +228,206 @@ class TestSettings(PyxformTestCase):
                   and @jr:preload='uid'
                 ]
                 """,
+            ],
+        )
+
+    def test_instance_id__exists_only_in_survey_meta_with_nested_entity(self):
+        """Should emit instanceID only in survey-level meta with nested entity metadata."""
+        md = """
+        | survey |
+        | | type         | name | label |
+        | | begin_repeat | r1   | R1    |
+        | | text         | q1   | Q1    |
+        | | end_repeat   | r1   |       |
+
+        | entities |
+        | | list_name | label |
+        | | e1        | ${q1} |
+        """
+        self.assertPyxformXform(
+            md=md,
+            xml__xpath_match=[
+                xps.instance_meta_survey_element(name="instanceID"),
+                xpe.model_instance_meta(
+                    "e1",
+                    "/x:r1",
+                    repeat=True,
+                    template=True,
+                    create=True,
+                    label=True,
+                ),
+                xpe.model_instance_meta(
+                    "e1",
+                    "/x:r1",
+                    repeat=True,
+                    template=False,
+                    create=True,
+                    label=True,
+                ),
+                xpe.model_bind_meta_instanceid(),
+            ],
+            xml__xpath_count=[
+                (
+                    "/h:html/h:head/x:model/x:instance/x:test_name//x:instanceID",
+                    1,
+                ),
+            ],
+        )
+
+    def test_instance_name__exists_only_in_survey_meta_with_nested_entity(self):
+        """Should emit instanceName in a single survey-level meta block."""
+        md = """
+        | survey |
+        | | type         | name | label |
+        | | begin_repeat | r1   | R1    |
+        | | text         | q1   | Q1    |
+        | | end_repeat   | r1   |       |
+
+        | entities |
+        | | list_name | label |
+        | | e1        | ${q1} |
+
+        | settings |
+        | | instance_name |
+        | | my_form       |
+        """
+        self.assertPyxformXform(
+            md=md,
+            xml__xpath_match=[
+                """
+                /h:html/h:head/x:model/x:instance/x:test_name/x:meta[
+                    x:instanceID and x:instanceName
+                ]
+                """,
+                xpe.model_instance_meta(
+                    "e1",
+                    "/x:r1",
+                    repeat=True,
+                    template=True,
+                    create=True,
+                    label=True,
+                ),
+                xpe.model_instance_meta(
+                    "e1",
+                    "/x:r1",
+                    repeat=True,
+                    template=False,
+                    create=True,
+                    label=True,
+                ),
+            ],
+            xml__xpath_count=[
+                (
+                    "/h:html/h:head/x:model/x:instance/x:test_name/x:meta",
+                    1,
+                ),
+                (
+                    "/h:html/h:head/x:model/x:instance/x:test_name//x:instanceName",
+                    1,
+                ),
+            ],
+        )
+
+    def test_instance_id__reference_with_nested_entity(self):
+        """Should resolve instanceID references to survey-level meta."""
+        md = """
+        | survey |
+        | | type         | name | label         | calculation   | read_only |
+        | | text         | q2   | ${instanceID} |               |           |
+        | | calculate    | q3   |               | ${instanceID} | yes       |
+        | | begin_repeat | r1   | R1            |               |           |
+        | | text         | q1   | Q1            |               |           |
+        | | end_repeat   | r1   |               |               |           |
+
+        | entities |
+        | | list_name | label |
+        | | e1        | ${q1} |
+        """
+        self.assertPyxformXform(
+            md=md,
+            xml__xpath_match=[
+                xps.instance_meta_survey_element(name="instanceID"),
+                xpe.model_instance_meta(
+                    "e1",
+                    "/x:r1",
+                    repeat=True,
+                    template=True,
+                    create=True,
+                    label=True,
+                ),
+                xpe.model_instance_meta(
+                    "e1",
+                    "/x:r1",
+                    repeat=True,
+                    template=False,
+                    create=True,
+                    label=True,
+                ),
+                """
+                /h:html/h:body/x:input[@ref='/test_name/q2']
+                /x:label/x:output[@value=' /test_name/meta/instanceID ']
+                """,
+                """
+                /h:html/h:head/x:model/x:bind[
+                    @nodeset='/test_name/q3'
+                    and @calculate=' /test_name/meta/instanceID '
+                ]
+                """,
+            ],
+        )
+
+    def test_instance_name__reference_with_nested_entity(self):
+        """Should bind instanceName to survey-level meta with nested entities."""
+        md = """
+        | survey |
+        | | type         | name | label |
+        | | text         | q2   | Q2    |
+        | | begin_repeat | r1   | R1    |
+        | | text         | q1   | Q1    |
+        | | end_repeat   | r1   |       |
+
+        | entities |
+        | | list_name | label |
+        | | e1        | ${q1} |
+
+        | settings |
+        | | instance_name |
+        | | ${q2}         |
+        """
+        self.assertPyxformXform(
+            md=md,
+            xml__xpath_match=[
+                xps.instance_meta_survey_element(name="instanceID"),
+                xps.instance_meta_survey_element(name="instanceName"),
+                xpe.model_instance_meta(
+                    "e1",
+                    "/x:r1",
+                    repeat=True,
+                    template=True,
+                    create=True,
+                    label=True,
+                ),
+                xpe.model_instance_meta(
+                    "e1",
+                    "/x:r1",
+                    repeat=True,
+                    template=False,
+                    create=True,
+                    label=True,
+                ),
+                """
+                /h:html/h:head/x:model/x:bind[
+                    @nodeset='/test_name/meta/instanceName'
+                    and @calculate=' /test_name/q2 '
+                    and @type='string'
+                ]
+                """,
+            ],
+            xml__xpath_count=[
+                (
+                    "/h:html/h:head/x:model/x:instance/x:test_name//x:instanceName",
+                    1,
+                ),
             ],
         )
 
