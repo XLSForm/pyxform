@@ -728,15 +728,44 @@ class TestChoicesSheet(PyxformTestCase):
             error__contains=[ErrorCode.LABEL_002.value.format(row=2, sheet=co.CHOICES)],
         )
 
-    def test_validate_big_image_with_no_image__with_columns__ok(self):
-        """Should find no error is raised if there is big-image/image in at least one language."""
+    def test_validate_big_image__missing_translated_image(self):
+        """A thumbnail in a different language cannot satisfy a choice's big image."""
         md = """
         | survey |
         || type          | name | label |
         || select_one c1 | q1   | Q1    |
-
         | choices |
         || list_name | name | image::En (en) | big-image::En (en) | image::Fr (fr) | big-image::Fr (fr) |
-        || c1        | n1   |                | N1-big.png         | N1.png         |                    |
+        || c1        | n1   | en.png         | en-big.png         |                | fr-big.png         |
         """
-        self.assertPyxformXform(md=md, warnings_count=0)
+        self.assertPyxformXform(
+            md=md,
+            errored=True,
+            error__contains=[
+                "[row : 2] On the 'choices' sheet",
+                "Add an 'image' for: 'Fr (fr)'.",
+            ],
+        )
+
+    def test_validate_big_image__unqualified_big_image_uses_form_default(self):
+        """An extra thumbnail is fine; a plain big image needs the default thumbnail."""
+        md = """
+        | survey |
+        || type          | name | label |
+        || select_one c1 | q1   | Q1    |
+        | choices |
+        || list_name | name | image::En (en) | image::Fr (fr) | big-image  |
+        || c1        | n1   | en.png         | {fr_image}     | fr-big.png |
+        | settings |
+        || default_language |
+        || Fr (fr)          |
+        """
+        self.assertPyxformXform(
+            md=md.format(fr_image="fr.png"),
+            xml__contains=["jr://images/fr.png", "jr://images/fr-big.png"],
+        )
+        self.assertPyxformXform(
+            md=md.format(fr_image=""),
+            errored=True,
+            error__contains=["Add an 'image' for: 'Fr (fr)'."],
+        )

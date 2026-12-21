@@ -332,6 +332,7 @@ def workbook_to_json(
             choices=choices,
             warnings=warnings,
             headers=choices_sheet.headers,
+            default_language=default_language,
             allow_duplicates=settings.get(constants.ALLOW_CHOICE_DUPLICATES, False),
         )
         if choices:
@@ -1252,7 +1253,12 @@ def workbook_to_json(
             # Put the row in the json dict as is:
             parent_children_array.append(row)
 
-        ccv.validate_big_image(row=row, row_num=row_number, sheet_name=constants.SURVEY)
+        ccv.validate_big_image(
+            row=row,
+            row_num=row_number,
+            sheet_name=constants.SURVEY,
+            default_language=default_language,
+        )
         ccv.validate_control_content(row=row, row_num=row_number)
         if ccv.question_has_visible_control(row=row):
             questions_visible.add(question_name)

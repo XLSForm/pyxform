@@ -17,7 +17,12 @@ def validate_headers(
     return tuple(check())
 
 
-def validate_choice_list(options: list[dict], allow_duplicates: bool = False) -> None:
+def validate_choice_list(
+    options: list[dict],
+    allow_duplicates: bool = False,
+    *,
+    default_language: str = co.DEFAULT_LANGUAGE_VALUE,
+) -> None:
     seen_options = set()
     duplicate_error_rows = []
     for option in options:
@@ -29,7 +34,12 @@ def validate_choice_list(options: list[dict], allow_duplicates: bool = False) ->
         elif co.LABEL not in option and co.MEDIA not in option:
             raise PyXFormError(code=ErrorCode.LABEL_001, context={"row": option["__row"]})
 
-        ccv.validate_big_image(row=option, row_num=option["__row"], sheet_name=co.CHOICES)
+        ccv.validate_big_image(
+            row=option,
+            row_num=option["__row"],
+            sheet_name=co.CHOICES,
+            default_language=default_language,
+        )
 
         if not allow_duplicates:
             if name in seen_options:
@@ -57,6 +67,8 @@ def validate_and_clean_choices(
     warnings: list[str],
     headers: tuple[tuple[str, ...], ...],
     allow_duplicates: bool = False,
+    *,
+    default_language: str = co.DEFAULT_LANGUAGE_VALUE,
 ) -> dict[str, list[dict]]:
     """
     Warn about invalid or duplicate choices, and remove choices with invalid headers.
@@ -66,11 +78,16 @@ def validate_and_clean_choices(
     :param choices: Choices data from the XLSForm.
     :param warnings: Warnings list.
     :param headers: choices data headers i.e. unique dict keys.
+    :param default_language: Language used for unqualified media columns.
     :param allow_duplicates: If True, duplicate choice names are allowed in the XLSForm.
     """
     invalid_headers = validate_headers(headers, warnings)
     for options in choices.values():
-        validate_choice_list(options=options, allow_duplicates=allow_duplicates)
+        validate_choice_list(
+            options=options,
+            default_language=default_language,
+            allow_duplicates=allow_duplicates,
+        )
         for option in options:
             for invalid_header in invalid_headers:
                 option.pop(invalid_header, None)
