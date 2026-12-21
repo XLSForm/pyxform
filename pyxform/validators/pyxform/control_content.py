@@ -8,14 +8,40 @@ from pyxform.question_type_dictionary import QUESTION_TYPE_HAS_CONTROL
 from pyxform.utils import coalesce
 
 
-def validate_big_image(row: dict, row_num: int, sheet_name: str) -> bool:
-    """A 'big-image' value must be accompanied by an 'image' value."""
-    if co.MEDIA in row and "big-image" in row[co.MEDIA] and "image" not in row[co.MEDIA]:
+def validate_big_image(
+    row: dict,
+    row_num: int,
+    sheet_name: str,
+    *,
+    default_language: str = co.DEFAULT_LANGUAGE_VALUE,
+) -> bool:
+    """Each big image needs a thumbnail on the same row in the same language."""
+    media = row.get(co.MEDIA)
+    if not isinstance(media, Mapping) or not (big_image := media.get("big-image")):
+        return True
+
+    image = media.get("image")
+    if not image and isinstance(big_image, str):
         raise PyXFormError(
             code=ErrorCode.LABEL_002, context={"row": row_num, "sheet": sheet_name}
         )
-    else:
-        return True
+
+    def languages(value) -> set[str]:
+        if isinstance(value, Mapping):
+            return {lang for lang, filename in value.items() if filename}
+        # Media without a language suffix is emitted only in the form's default.
+        return {default_language} if value else set()
+
+    if missing := languages(big_image) - languages(image):
+        raise PyXFormError(
+            code=ErrorCode.LABEL_004,
+            context={
+                "row": row_num,
+                "sheet": sheet_name,
+                "languages": ", ".join(f"'{lang}'" for lang in sorted(missing)),
+            },
+        )
+    return True
 
 
 def question_must_have_visible_control(row: Mapping) -> bool:

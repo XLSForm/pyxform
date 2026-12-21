@@ -328,6 +328,14 @@ class ErrorCode(Enum):
             "Learn more: https://docs.getodk.org/xlsform/#the-survey-sheet"
         ),
     )
+    LABEL_004 = Detail(
+        name="Labels - big image with no image in the same language",
+        msg=(
+            "[row : {row}] On the '{sheet}' sheet, each 'big-image' needs an "
+            "'image' in the same language. Add an 'image' for: {languages}. "
+            "Learn more: https://docs.getodk.org/form-styling/#bigger-images-for-panning-and-zooming"
+        ),
+    )
     NAMES_001 = Detail(
         name="Names - invalid duplicate name in same context",
         msg=(

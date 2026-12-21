@@ -127,14 +127,42 @@ class TestSurveyColumns(PyxformTestCase):
             error__contains=[ErrorCode.LABEL_002.value.format(row=2, sheet=co.SURVEY)],
         )
 
-    def test_validate_big_image_with_no_image__with_columns__ok(self):
-        """Should find no error is raised if there is big-image/image in at least one language."""
+    def test_validate_big_image__missing_translated_images(self):
+        """Only thumbnails on the same row and in the same language count."""
         md = """
         | survey |
-        || type | name | image::En (en) | big-image::En (en) | image::Fr (fr) | big-image::Fr (fr) |
-        || text | q1   |                | Q1-big.png         | Q1.png         |                    |
+        || type | name | image::En (en) | big-image::En (en) | image::Fr (fr) | big-image::Sw (sw) |
+        || text | q1   | q1.png         |                    |                |                    |
+        || text | q2   |                | en-big.png         | fr.png         | sw-big.png         |
         """
-        self.assertPyxformXform(md=md, warnings_count=0)
+        self.assertPyxformXform(
+            md=md,
+            errored=True,
+            error__contains=[
+                "[row : 3] On the 'survey' sheet",
+                "Add an 'image' for: 'En (en)', 'Sw (sw)'.",
+            ],
+        )
+
+    def test_validate_big_image__unqualified_image_uses_form_default(self):
+        """Unqualified media belongs to the configured default, not to every language."""
+        md = """
+        | survey |
+        || type | name | image  | big-image::{language} |
+        || text | q1   | q1.png | q1-big.png            |
+        | settings |
+        || default_language |
+        || Fr (fr)          |
+        """
+        self.assertPyxformXform(
+            md=md.format(language="Fr (fr)"),
+            xml__contains=["jr://images/q1.png", "jr://images/q1-big.png"],
+        )
+        self.assertPyxformXform(
+            md=md.format(language="En (en)"),
+            errored=True,
+            error__contains=["Add an 'image' for: 'En (en)'."],
+        )
 
     def test_media_column__is_ignored(self):
         self.assertPyxformXform(
