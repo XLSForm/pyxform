@@ -876,11 +876,6 @@ def workbook_to_json(
 
                 # Validate external selects.
                 if select_type == constants.SELECT_ONE_EXTERNAL:
-                    if constants.CHOICE_FILTER not in row:
-                        warnings.append(
-                            ROW_FORMAT_STRING % row_number
-                            + " select one external is only meant for filtered selects."
-                        )
                     if not external_choices:
                         sheet_misspellings.validate_choices(
                             row_number=row_number,
@@ -1040,11 +1035,18 @@ def workbook_to_json(
 
                 row[constants.PARAMETERS] = parameters
 
+                choice_filter = row.get(constants.CHOICE_FILTER)
+                if select_type == constants.SELECT_ONE_EXTERNAL and not choice_filter:
+                    raise PyXFormError(
+                        code=ErrorCode.SURVEY_016,
+                        context={"row": row_number, "list_name": list_name},
+                    )
+
                 add_choices_info_to_question(
                     question=row,
                     list_name=list_name,
                     choices=choices,
-                    choice_filter=row.get(constants.CHOICE_FILTER),
+                    choice_filter=choice_filter,
                     file_extension=file_extension,
                 )
 

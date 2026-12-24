@@ -734,6 +734,13 @@ class ErrorCode(Enum):
             "Learn more: https://docs.getodk.org/form-logic/#triggering-calculations-on-value-change"
         ),
     )
+    SURVEY_016 = Detail(
+        name="Survey sheet - external select without a choice filter.",
+        msg=(
+            "[row : {row}] On the 'survey' sheet, 'select_one_external {list_name}' "
+            "requires a 'choice_filter'."
+        ),
+    )
 
 
 class PyXFormError(Exception):

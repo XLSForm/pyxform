@@ -303,7 +303,7 @@ class TestSelectOneExternal(PyxformTestCase):
     """
 
     def test_no_params_no_filters(self):
-        """Should find that Pyxform errors out, not a supported use case as per #488."""
+        """External selects require a choice filter as per #488."""
         md = """
         | survey |                             |        |        |
         |        | type                        | name   | label  |
@@ -311,13 +311,12 @@ class TestSelectOneExternal(PyxformTestCase):
         |        | select_one_external city    | city   | City   |
         |        | select_one_external suburbs | suburb | Suburb |
         """
-        # TODO: catch this for a proper user-facing error message?
-        with self.assertRaises(KeyError) as err:
-            self.assertPyxformXform(
-                name="test",
-                md=md + self.all_choices,
-            )
-        self.assertIn("city", str(err.exception))
+        self.assertPyxformXform(
+            name="test",
+            md=md + self.all_choices,
+            errored=True,
+            error__contains=[ErrorCode.SURVEY_016.value.format(row=3, list_name="city")],
+        )
 
     def test_with_params_no_filters(self):
         """Should find that an error is returned since 'value' not a supported param."""
