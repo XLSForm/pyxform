@@ -2,10 +2,8 @@
 
 import logging
 import os
-import tempfile
 from collections.abc import Iterable
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 from unittest import TestCase
 
@@ -47,24 +45,6 @@ class MatcherContext:
     nsmap_xpath: "dict[str, str]"
     nsmap_subs: "NSMAPSubs"
     content_str: str
-
-
-def _run_odk_validate(xml):
-    # On Windows, NamedTemporaryFile must be opened exclusively.
-    # So it must be explicitly created, opened, closed, and removed
-    tmp = tempfile.NamedTemporaryFile(suffix=".xml", delete=False)
-    tmp.close()
-    try:
-        with open(tmp.name, mode="w", encoding="utf-8") as fp:
-            fp.write(xml)
-            fp.close()
-        check_xform(tmp.name)
-    finally:
-        # Clean up the temporary file
-        tmp_path = Path(tmp.name)
-        tmp_path.unlink(missing_ok=True)
-        if tmp_path.is_file():
-            raise PyXFormError(f"Temporary file still exists: {tmp.name}")
 
 
 class PyxformTestCase(TestCase):
@@ -213,7 +193,7 @@ class PyxformTestCase(TestCase):
             if debug:
                 logger.debug(survey._to_pretty_xml())
             if run_odk_validate:
-                _run_odk_validate(xml=xml)
+                check_xform(xform=xml)
                 if odk_validate_error__contains:
                     raise PyxformTestError("ODKValidateError was not raised")
 

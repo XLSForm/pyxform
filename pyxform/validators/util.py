@@ -33,7 +33,9 @@ class PopenResult:
 
 # Adapted from:
 # http://betabug.ch/blogs/ch-athens/1093
-def run_popen_with_timeout(command, timeout) -> "PopenResult":
+def run_popen_with_timeout(
+    command, timeout, input_data: bytes | None = None
+) -> "PopenResult":
     """
     Run a sub-program in subprocess.Popen, pass it the input_data,
     kill it if the specified timeout has passed.
@@ -72,7 +74,7 @@ def run_popen_with_timeout(command, timeout) -> "PopenResult":
     )
     watchdog = threading.Timer(timeout, _kill_process_after_a_timeout, args=(p.pid,))
     watchdog.start()
-    (stdout, stderr) = p.communicate()
+    (stdout, stderr) = p.communicate(input=input_data)
     watchdog.cancel()  # if it's still waiting to run
     timeout = kill_check.is_set()
     kill_check.clear()
