@@ -2,13 +2,11 @@
 
 import os
 import re
-import tempfile
 import xml.etree.ElementTree as ETree
 from collections import defaultdict
 from collections.abc import Generator, Iterable
 from datetime import datetime
 from itertools import chain
-from pathlib import Path
 
 from pyxform import aliases, constants
 from pyxform.constants import EXTERNAL_INSTANCE_EXTENSIONS, NSMAP
@@ -1190,14 +1188,9 @@ class Survey(Section):
         Print the xForm to a file and optionally validate it as well by
         throwing exceptions and adding warnings to the warnings array.
         """
-        if warnings is None:
-            warnings = []
         if not path:
             path = f"{self.id_string}.xml"
-        if pretty_print:
-            xml = self._to_pretty_xml()
-        else:
-            xml = self._to_ugly_xml()
+        xml = self._to_pretty_xml() if pretty_print else self._to_ugly_xml()
         try:
             with open(path, mode="w", encoding="utf-8") as file_obj:
                 file_obj.write(xml)
@@ -1205,8 +1198,15 @@ class Survey(Section):
             if os.path.exists(path):
                 os.unlink(path)
             raise
+        self._check_xml(xml=xml, validate=validate, warnings=warnings)
+        return xml
+
+    def _check_xml(self, xml: str, validate: bool, warnings: list[str] | None) -> None:
+        """Optionally validate the XForm, and add warnings to the warnings array."""
+        if warnings is None:
+            warnings = []
         if validate:
-            warnings.extend(odk_validate.check_xform(path))
+            warnings.extend(odk_validate.check_xform(xform=xml))
 
         # Warn if one or more translation is missing a valid IANA subtag
         translations = self._translations
@@ -1220,7 +1220,6 @@ class Survey(Section):
                     + ". "
                     + "Learn more: http://xlsform.org#multiple-language-support"
                 )
-        return xml
 
     def to_xml(self, validate=True, pretty_print=True, warnings=None):
         """
@@ -1232,21 +1231,9 @@ class Survey(Section):
 
         :returns: XForm XML string.
         """
-        # On Windows, NamedTemporaryFile must be opened exclusively.
-        # So it must be explicitly created, opened, closed, and removed.
-        tmp = tempfile.NamedTemporaryFile(delete=False)
-        tmp.close()
-        tmp_path = Path(tmp.name)
-        try:
-            # this will throw an exception if the xml is not valid
-            xml = self.print_xform_to_file(
-                path=tmp_path,
-                validate=validate,
-                pretty_print=pretty_print,
-                warnings=warnings,
-            )
-        finally:
-            tmp_path.unlink(missing_ok=True)
+        xml = self._to_pretty_xml() if pretty_print else self._to_ugly_xml()
+        # this will throw an exception if the xml is not valid
+        self._check_xml(xml=xml, validate=validate, warnings=warnings)
         return xml
 
     def instantiate(self):

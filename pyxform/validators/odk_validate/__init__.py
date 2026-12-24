@@ -30,9 +30,13 @@ def install_exists():
     return os.path.exists(ODK_VALIDATE_PATH)
 
 
-def _call_validator(path_to_xform, bin_file_path=ODK_VALIDATE_PATH) -> "PopenResult":
+def _call_validator(
+    path_to_xform, bin_file_path=ODK_VALIDATE_PATH, input_data: bytes | None = None
+) -> "PopenResult":
     return run_popen_with_timeout(
-        ["java", "-Djava.awt.headless=true", "-jar", bin_file_path, path_to_xform], 100
+        ["java", "-Djava.awt.headless=true", "-jar", bin_file_path, path_to_xform],
+        100,
+        input_data=input_data,
     )
 
 
@@ -62,13 +66,18 @@ def check_java_available():
     raise OSError(msg)
 
 
-def check_xform(path_to_xform):
-    """Run ODK Validate against the XForm in `path_to_xform`.
+def check_xform(path_to_xform=None, xform: str | None = None):
+    """Run ODK Validate against the XForm in `path_to_xform`, or the `xform` XML string.
+
+    If `xform` is provided then it is passed to ODK Validate via stdin.
 
     Returns an array of warnings if the form is valid.
     Throws an exception if it is not
     Does not do a LBYL check for compatible java version as per pyxform/#481
     """
+    if (path_to_xform is None) == (xform is None):
+        raise ValueError("Provide either 'path_to_xform' or 'xform'.")
+
     # check for available java version
     check_java_available()
 
@@ -78,7 +87,11 @@ def check_xform(path_to_xform):
     # appear and can be ignored.
     # stderr is treated as a warning if the form is valid or an error
     # if it is invalid.
-    result = _call_validator(path_to_xform=path_to_xform)
+    if xform is None:
+        result = _call_validator(path_to_xform=path_to_xform)
+    else:
+        # Validate reads stdin as bytes, so the platform's default encoding isn't involved.
+        result = _call_validator(path_to_xform="-", input_data=xform.encode("utf-8"))
     warnings = []
 
     if result.timeout:
