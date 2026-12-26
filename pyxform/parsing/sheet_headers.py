@@ -252,6 +252,14 @@ def dealias_and_group_headers(
                     header_aliases=header_aliases,
                     header_columns=header_columns,
                 )
+                if (
+                    sheet_name == constants.SETTINGS
+                    and len(tokens) > 1
+                    and tokens[0] == constants.TITLE
+                ):
+                    raise PyXFormError(
+                        code=ErrorCode.HEADER_006, context={"header": header}
+                    )
                 other_header = tokens_key.get(tokens)
                 if other_header and new_header != header:
                     raise PyXFormError(

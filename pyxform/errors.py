@@ -262,6 +262,13 @@ class ErrorCode(Enum):
             "or update pyxform."
         ),
     )
+    HEADER_006 = Detail(
+        name="Headers - translated form title",
+        msg=(
+            "On the 'settings' sheet, the column '{header}' is invalid. "
+            "Form titles cannot be translated. Use a single 'form_title' column."
+        ),
+    )
     INTERNAL_001 = Detail(
         name="Internal error - incorrectly processed question trigger data",
         msg=(
