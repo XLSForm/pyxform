@@ -46,6 +46,21 @@ class TestSettings(PyxformTestCase):
                     error__contains=["settings", header, "form_title"],
                 )
 
+    def test_blank_translated_form_title(self):
+        """Invalid headers should be reported even when the title cell is blank."""
+        self.assertPyxformXform(
+            md="""
+            | settings |
+            | | form_id | form_title::French (fr) |
+            | | water   |                         |
+            | survey |
+            | | type | name   | label::French (fr) |
+            | | text | source | Source             |
+            """,
+            errored=True,
+            error__contains=["settings", "form_title::French (fr)", "form_title"],
+        )
+
     def test_form_id(self):
         """Should find the instance id set in the XForm."""
         md = """
