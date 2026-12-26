@@ -29,6 +29,23 @@ class TestSettings(PyxformTestCase):
             xml__xpath_match=[xps.form_title("My Form")],
         )
 
+    def test_translated_form_title(self):
+        """Report the unsupported title header instead of producing an empty title."""
+        for header in ("form_title::French (fr)", "set_form_title::French (fr)"):
+            with self.subTest(header=header):
+                self.assertPyxformXform(
+                    md=f"""
+                    | settings |
+                    | | {header} |
+                    | | Eau      |
+                    | survey |
+                    | | type | name   | label::French (fr) |
+                    | | text | source | Source             |
+                    """,
+                    errored=True,
+                    error__contains=["settings", header, "form_title"],
+                )
+
     def test_form_id(self):
         """Should find the instance id set in the XForm."""
         md = """

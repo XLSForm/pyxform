@@ -185,6 +185,8 @@ def process_row(
             )
         elif len(tokens) == 1:
             out_row[tokens[0]] = val
+        elif sheet_name == constants.SETTINGS and tokens[0] == constants.TITLE:
+            raise PyXFormError(code=ErrorCode.HEADER_006, context={"header": header})
         else:
             out_row = merge_dicts(
                 out_row,
