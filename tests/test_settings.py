@@ -16,7 +16,7 @@ class TestUnsupportedSettingsStyling(PyxformTestCase):
             ("form_title", "**Bold title**", "form_title"),
             ("form_id", "<b>form-id</b>", "form_id"),
             ("version", "<strong>v2</strong>", "version"),
-            ("instance_name", "concat('**', \${name}, '**<br>', \${date})", "instance_name"),
+            ("instance_name", "concat('**', ${name}, '**<br>', ${date})", "instance_name"),
         )
         for setting, value, display_name in cases:
             with self.subTest(setting=setting):
@@ -41,7 +41,7 @@ class TestUnsupportedSettingsStyling(PyxformTestCase):
         md = """
         | settings |
         || form_title | form_id | version | instance_name | style |
-        || Field visit | field_visit | 20260101 | concat(\${first}, ' ', \${last}) | <b>theme</b> |
+        || Field visit | field_visit | 20260101 | concat(${first}, ' ', ${last}) | <b>theme</b> |
 
         | survey |
         || type | name | label |
