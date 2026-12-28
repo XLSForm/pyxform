@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 OR_OTHER_WARNING = (
     "This form uses or_other and translations, which is not recommended. "
     "An untranslated input question label and choice label is generated "
-    "for 'other'. Learn more: https://xlsform.org/en/#specify-other)."
+    "for 'other'. Learn more: https://xlsform.org/en/#specify-other"
 )
 
 
