@@ -56,7 +56,6 @@ class TestUnsupportedSettingsStyling(PyxformTestCase):
         )
 
 
-
 class TestSettings(PyxformTestCase):
     """
     Test form settings.
