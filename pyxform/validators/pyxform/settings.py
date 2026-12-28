@@ -37,12 +37,13 @@ def resolve_bool_settings(settings: dict, warnings: list[str]) -> None:
             settings[name] = resolved
 
 
-# Settings whose values may be displayed to users but do not support rich-text styling.
+# Settings whose values are plain text and may be displayed without rich-text styling.
+# instance_name is an XPath expression, so scanning its raw source would mistake
+# markup-like text inside XPath string literals for formatting in the displayed value.
 STYLING_SETTINGS = {
     co.TITLE: "form_title",
     co.ID_STRING: "form_id",
     co.VERSION: "version",
-    "instance_name": "instance_name",
 }
 
 # Deliberately limited to common Markdown bold and HTML formatting tags. Avoid
@@ -54,7 +55,12 @@ UNSUPPORTED_STYLING_PATTERN = re.compile(
 
 
 def warn_unsupported_styling(settings: dict, warnings: list[str]) -> None:
-    """Warn when settings contain markup that ODK clients do not render as styling."""
+    """Warn when plain-text settings contain markup ODK clients do not style.
+
+    The instance_name setting is intentionally excluded because it contains an
+    XPath expression. Markup-like text inside XPath string literals may be
+    intentional output, and inspecting the raw expression would create false positives.
+    """
     for setting, display_name in STYLING_SETTINGS.items():
         value = settings.get(setting)
         if isinstance(value, str) and UNSUPPORTED_STYLING_PATTERN.search(value):
