@@ -66,7 +66,7 @@ class ErrorCode(Enum):
     - error rule: what validation rule failed for the problem?
     - additional context: (if helpful/possible) what part of the value has a problem?
     - suggested resolution: (if helpful/possible) how could the user fix the problem?
-    - documentation link: (if helpful/possible) "Learn more: <docs URL>"
+    - documentation link: (if helpful/possible) "Learn more: <docs URL>" as the final part of the message.\n      Use an HTTPS URL and do not add punctuation immediately after the URL.
     """
 
     _value_: Detail
@@ -216,7 +216,7 @@ class ErrorCode(Enum):
         msg=(
             "[row : {row}] On the 'survey' sheet, the 'trigger' column is invalid. "
             "For 'background-geopoint' questions, the 'trigger' column must not be empty. "
-            "Learn more: https://docs.getodk.org/form-question-types/#background-geopoint "
+            "Learn more: https://docs.getodk.org/form-question-types/#background-geopoint"
         ),
     )
     HEADER_001 = Detail(
@@ -382,7 +382,7 @@ class ErrorCode(Enum):
             "[row : {row}] On the 'choices' sheet, the 'name' value is invalid. "
             "Choice names must be unique for each choice list. "
             "If this is intentional, use the setting 'allow_choice_duplicates'. "
-            "Learn more: https://xlsform.org/#choice-names."
+            "Learn more: https://xlsform.org/#choice-names"
         ),
     )
     NAMES_008 = Detail(
