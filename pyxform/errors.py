@@ -606,6 +606,14 @@ class ErrorCode(Enum):
             "match the range 'start' and 'end' values when the 'appearance' is 'no-ticks'."
         ),
     )
+    SETTING_002 = Detail(
+        name="Settings sheet - unsupported styling",
+        msg=(
+            "On the 'settings' sheet, the '{name}' value contains formatting markup "
+            "that is not rendered as styling by ODK clients. The markup may appear "
+            "as literal text. Remove it if it is not intended to be displayed."
+        ),
+    )
     SETTING_001 = Detail(
         name="Settings sheet - yes/no setting not resolved",
         msg=(

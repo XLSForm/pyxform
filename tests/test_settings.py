@@ -7,6 +7,73 @@ from tests.xpath_helpers.questions import xpq
 from tests.xpath_helpers.settings import xps
 
 
+class TestUnsupportedSettingsStyling(PyxformTestCase):
+    """Test warnings for formatting markup in plain-text settings."""
+
+    def test_unsupported_styling_in_plain_text_settings__warning(self):
+        """Should warn for common formatting markup in the three plain-text settings."""
+        cases = (
+            ("form_title", "**Bold title**", "form_title"),
+            ("form_id", "<b>form-id</b>", "form_id"),
+            ("version", "<strong>v2</strong>", "version"),
+        )
+        for setting, value, display_name in cases:
+            with self.subTest(setting=setting):
+                md = f"""
+                | settings |
+                || {setting} |
+                || {value}   |
+
+                | survey |
+                || type | name | label |
+                || text | q1   | Q1    |
+                """
+                self.assertPyxformXform(
+                    md=md,
+                    warnings__contains=[
+                        ErrorCode.SETTING_002.value.format(name=display_name)
+                    ],
+                )
+
+    def test_xpath_string_literals_do_not_trigger_styling_warning(self):
+        """Markup-like text inside instance_name XPath literals is not scanned."""
+        md = """
+        | settings |
+        || instance_name |
+        || concat('**', ${name}, '**<br>', ${date}) |
+
+        | survey |
+        || type | name | label |
+        || text | name | Name |
+        || date | date | Date |
+        """
+        self.assertPyxformXform(
+            md=md,
+            warnings__not_contains=[
+                ErrorCode.SETTING_002.value.format(name="instance_name")
+            ],
+        )
+
+    def test_ordinary_values_and_xpath_do_not_trigger_styling_warning(self):
+        """Should not warn for ordinary text, XPath, or unrelated settings."""
+        md = """
+        | settings |
+        || form_title | form_id | version | instance_name | style |
+        || Field visit | field_visit | 20260101 | concat(${first}, ' ', ${last}) | <b>theme</b> |
+
+        | survey |
+        || type | name | label |
+        || text | q1   | Q1    |
+        """
+        self.assertPyxformXform(
+            md=md,
+            warnings__not_contains=[
+                ErrorCode.SETTING_002.value.format(name=name)
+                for name in ("form_title", "form_id", "version")
+            ],
+        )
+
+
 class TestSettings(PyxformTestCase):
     """
     Test form settings.

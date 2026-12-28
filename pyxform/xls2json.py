@@ -267,6 +267,7 @@ def workbook_to_json(
 
     default_language = settings.get(constants.DEFAULT_LANGUAGE_KEY, default_language)
     validate_settings.resolve_bool_settings(settings=settings, warnings=warnings)
+    validate_settings.warn_unsupported_styling(settings=settings, warnings=warnings)
 
     # Here we create our json dict root with default settings:
     id_string = settings.get(
