@@ -26,7 +26,7 @@ class LanguageWarningTest(PyxformTestCase):
             warnings_count=1,
             warnings__contains=[
                 "The following language declarations do not contain valid machine-readable "
-                "codes: English. Learn more: http://xlsform.org#multiple-language-support"
+                "codes: English. Learn more: https://xlsform.org/en/#multiple-language-support"
             ],
         )
 
@@ -41,7 +41,7 @@ class LanguageWarningTest(PyxformTestCase):
             warnings_count=1,
             warnings__contains=[
                 "The following language declarations do not contain valid machine-readable "
-                "codes: English (schm), Bosnian (bos). Learn more: http://xlsform.org#multiple-language-support"
+                "codes: English (schm), Bosnian (bos). Learn more: https://xlsform.org/en/#multiple-language-support"
             ],
         )
 
