@@ -49,7 +49,7 @@ STYLING_SETTINGS = {
 # Deliberately limited to common Markdown bold and HTML formatting tags. Avoid
 # matching arbitrary angle-bracket text or XPath expressions.
 UNSUPPORTED_STYLING_PATTERN = re.compile(
-    r"\\*\\*|<\\s*/?\\s*(?:br|b|strong|i|em|u|p|div)\\b[^>]*>",
+    r"\*\*|<\s*/?\s*(?:br|b|strong|i|em|u|p|div)\\b[^>]*>",
     re.IGNORECASE,
 )
 
