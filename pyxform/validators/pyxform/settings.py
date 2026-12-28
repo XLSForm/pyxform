@@ -37,7 +37,6 @@ def resolve_bool_settings(settings: dict, warnings: list[str]) -> None:
             settings[name] = resolved
 
 
-
 # Settings whose values may be displayed to users but do not support rich-text styling.
 STYLING_SETTINGS = {
     co.TITLE: "form_title",
