@@ -1218,7 +1218,7 @@ class Survey(Section):
                     "valid machine-readable codes: "
                     + ", ".join(bad_languages)
                     + ". "
-                    + "Learn more: http://xlsform.org#multiple-language-support"
+                    + "Learn more: https://xlsform.org/en/#multiple-language-support"
                 )
         return xml
 
