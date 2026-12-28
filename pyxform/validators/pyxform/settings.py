@@ -1,3 +1,5 @@
+import re
+
 from pyxform import constants as co
 from pyxform.aliases import yes_no
 from pyxform.errors import ErrorCode, PyXFormError
@@ -33,6 +35,33 @@ def resolve_bool_settings(settings: dict, warnings: list[str]) -> None:
                 )
                 resolved = yes_no.get(default, False)
             settings[name] = resolved
+
+
+
+# Settings whose values may be displayed to users but do not support rich-text styling.
+STYLING_SETTINGS = {
+    co.TITLE: "form_title",
+    co.ID_STRING: "form_id",
+    co.VERSION: "version",
+    "instance_name": "instance_name",
+}
+
+# Deliberately limited to common Markdown bold and HTML formatting tags. Avoid
+# matching arbitrary angle-bracket text or XPath expressions.
+UNSUPPORTED_STYLING_PATTERN = re.compile(
+    r"\\*\\*|<\\s*/?\\s*(?:br|b|strong|i|em|u|p|div)\\b[^>]*>",
+    re.IGNORECASE,
+)
+
+
+def warn_unsupported_styling(settings: dict, warnings: list[str]) -> None:
+    """Warn when settings contain markup that ODK clients do not render as styling."""
+    for setting, display_name in STYLING_SETTINGS.items():
+        value = settings.get(setting)
+        if isinstance(value, str) and UNSUPPORTED_STYLING_PATTERN.search(value):
+            warnings.append(
+                ErrorCode.SETTING_002.value.format(name=display_name)
+            )
 
 
 def validate_name(name: str | None, from_sheet: bool = True):
