@@ -383,7 +383,7 @@ class ErrorCode(Enum):
             "[row : {row}] On the 'choices' sheet, the 'name' value is invalid. "
             "Choice names must be unique for each choice list. "
             "If this is intentional, use the setting 'allow_choice_duplicates'. "
-            "Learn more: https://xlsform.org/#choice-names"
+            "Learn more: https://xlsform.org/en/#choice-names"
         ),
     )
     NAMES_008 = Detail(
@@ -464,7 +464,7 @@ class ErrorCode(Enum):
             "Choice names must be unique for each choice list. "
             "The same issue occurs on the following other rows: {other_rows}. "
             "If this is intentional, use the setting 'allow_choice_duplicates'. "
-            "Learn more: https://xlsform.org/#choice-names"
+            "Learn more: https://xlsform.org/en/#choice-names"
         ),
     )
     NAMES_018 = Detail(
